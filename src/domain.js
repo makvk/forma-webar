@@ -1,6 +1,5 @@
 import { cars, colors, wheels, roofs } from './data.js';
 
-export const STORAGE_KEY = 'forma.configurations.v1';
 export const rubles = (value) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(value);
 export const findCar = (id) => cars.find((car) => car.id === id) || cars[0];
 export function normalizeConfig(input = {}) {
@@ -39,27 +38,4 @@ export function configURL(input, base) {
 }
 export function readURL(url) {
   return normalizeConfig(Object.fromEntries(new URL(url).searchParams));
-}
-export function loadSaved(storage) {
-  try {
-    const raw = JSON.parse(storage.getItem(STORAGE_KEY) || '[]');
-    if (!Array.isArray(raw)) return [];
-    const seen = new Set();
-    return raw.filter((v) => v && typeof v === 'object' && typeof v.car === 'string')
-      .map(normalizeConfig).filter((c) => {
-        const key = configKey(c);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      }).slice(0, 30);
-  } catch { return []; }
-}
-export function filterCars({ type = 'all', search = '', maxPrice = Infinity, sort = 'default' } = {}) {
-  const query = search.trim().toLocaleLowerCase('ru');
-  const result = cars.filter((c) => (type === 'all' || c.kind === type) && c.price <= Number(maxPrice)
-    && `${c.name} ${c.type} ${c.tagline}`.toLocaleLowerCase('ru').includes(query));
-  if (sort === 'price-asc') result.sort((a, b) => a.price - b.price);
-  if (sort === 'price-desc') result.sort((a, b) => b.price - a.price);
-  if (sort === 'range') result.sort((a, b) => b.range - a.range);
-  return result;
 }
