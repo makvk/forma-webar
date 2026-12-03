@@ -20,9 +20,12 @@ export function describeConfig(input) {
   const roof = roofs.find((item) => item.id === config.roof);
   return { config, car, color, wheel, roof, total: car.price + color.price + wheel.price + roof.price };
 }
-export function modelPath(input) {
+export function assetPath(path, base = import.meta.env?.BASE_URL ?? '/') {
+  return `${base.replace(/\/?$/, '/')}${path.replace(/^\/+/, '')}`;
+}
+export function modelPath(input, base) {
   const c = normalizeConfig(input);
-  return `/models/${c.car}-${c.color}-${c.wheels}-${c.roof}.glb`;
+  return assetPath(`models/${c.car}-${c.color}-${c.wheels}-${c.roof}.glb`, base);
 }
 export function configKey(input) {
   const c = normalizeConfig(input);

@@ -4,7 +4,22 @@ import { access, readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Box3, Vector3 } from 'three';
 import { cars, colors, wheels, roofs } from '../src/data.js';
-import { STORAGE_KEY, normalizeConfig, describeConfig, modelPath, configKey, configURL, readURL, loadSaved, filterCars } from '../src/domain.js';
+import { STORAGE_KEY, normalizeConfig, describeConfig, assetPath, modelPath, configKey, configURL, readURL, loadSaved, filterCars } from '../src/domain.js';
+
+test('models, images and shared links stay inside the GitHub Pages base path', async () => {
+  assert.equal(assetPath('images/s.webp', '/forma-webar/'), '/forma-webar/images/s.webp');
+  assert.equal(assetPath('/images/s.webp', '/forma-webar'), '/forma-webar/images/s.webp');
+  assert.equal(assetPath('images/s.webp', '/'), '/images/s.webp');
+  assert.equal(modelPath({ car: 'x' }, '/forma-webar/'), '/forma-webar/models/x-pearl-aero-standard.glb');
+  const config = normalizeConfig({ car: 'gt', color: 'blue', wheels: 'sport', roof: 'panorama' });
+  const url = new URL(configURL(config, 'https://makvk.github.io/forma-webar/?old=1#catalog'));
+  assert.equal(url.pathname, '/forma-webar/');
+  assert.deepEqual(readURL(url.href), config);
+  for (const car of cars) {
+    const path = modelPath({ car: car.id }, '/forma-webar/');
+    await access(new URL(`../public/${path.slice('/forma-webar/'.length)}`, import.meta.url));
+  }
+});
 
 test('all 60 configurations have unique assets, correct totals, and round-trip links', async () => {
   const keys = new Set();
