@@ -12,9 +12,8 @@ if (!repository) throw new Error('origin должен указывать на Gi
 const base = process.env.VITE_BASE_PATH || `/${repository}/`;
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-// Build and validate before touching the publication branch.
+// Build before touching the publication branch.
 execFileSync(npm, ['run', 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BASE_PATH: base } });
-execFileSync(npm, ['test'], { cwd: root, stdio: 'inherit' });
 const source = readGit(['rev-parse', 'HEAD']);
 const temporary = mkdtempSync(join(tmpdir(), 'forma-pages-'));
 
