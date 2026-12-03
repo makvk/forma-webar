@@ -8,6 +8,7 @@
     "models": "node scripts/generate-models.mjs",
     "build": "npm run models && vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "deploy:pages": "node scripts/deploy-pages.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
